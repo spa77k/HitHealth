@@ -2,7 +2,7 @@
 
 **English** | [日本語](README.ja.md) | [简体中文](README.zh-CN.md) | [한국어](README.ko.md)
 
-A PaperMC plugin that displays the remaining HP of an attacked target on your action bar or boss bar.
+HitHealth is a Paper plugin for Minecraft servers. When a player hits a mob or another player, it shows the target's name and remaining HP to that player on the action bar, the boss bar, or both.
 
 ```
 Zombie ❤ 12.0/20.0
@@ -10,183 +10,165 @@ Zombie ❤ 12.0/20.0
 
 ## Requirements
 
-- Minecraft server: PaperMC 26.2 and 26.3 (Paper API `1.21.4` or later)
+- Server: Paper 26.2 or 26.3 (Paper API `1.21.4` or later)
 - Java: 21 or later
-- Dependencies: None (optional: PlaceholderAPI 2.12.3 or later for the placeholders below; 2.11.x does not load on Paper 26.x)
-- Bedrock Edition: Also works for Bedrock players connected via Geyser
-
-## Features
-
-- Displays the target's name and remaining HP on the action bar when you attack a mob or player.
-- Can use a boss bar instead of, or in addition to, the action bar (`display.mode`). Boss bar mode avoids conflicts with other plugins that also write to the action bar.
-- Supports melee attacks, projectiles (bows, crossbows, tridents), and attacks by tamed pets (such as wolves).
-- HP text color changes dynamically based on the remaining HP ratio (by default: green at 50% or more, yellow at 25% or more, red below that).
-- Shows custom names for named mobs, and localized mob names matching each player's client language for unnamed mobs.
-- Displays `0.0` when the target is killed. The HP of living targets is rounded up so that living entities never show `0.0`.
-- Optionally appends damage dealt by the latest hit, with a configurable MiniMessage format.
-- Optionally renders a text HP bar with the `<bar>` placeholder.
-- Optionally keeps the display refreshed for a configurable duration; each hit restarts it with the latest target.
-- Supports configurable world and entity-type exclusions.
-- Provides optional PlaceholderAPI placeholders for the latest hit.
-- Armor stands are ignored.
-- Plugin messages are displayed in each player's client language: English, Japanese, Simplified Chinese, or Korean (defaults to English for other languages).
+- Required plugins: none
+- Optional: PlaceholderAPI 2.12.3 or later, for the [placeholders](#placeholderapi). PlaceholderAPI 2.11.x does not load on Paper 26.x.
+- Bedrock players who join through Geyser also see the display.
 
 ## Installation
 
 1. Download `hithealth-1.0.0.jar` from Releases.
-2. Place the jar file into the server's `plugins/` directory.
-3. Restart the server.
+2. Put the JAR in the server's `plugins/` folder.
+3. Restart the server. `plugins/HitHealth/config.yml` is created on first start.
+
+Every player sees the HP display by default. No configuration is needed.
+
+## What it shows
+
+- Hits count when the player attacks directly, with a projectile they shot (bow, crossbow, trident and so on), or through a tamed pet such as a wolf. Pet hits are shown only while the owner is online.
+- Mobs with a custom name show that name. Other mobs show the mob name in each player's client language.
+- The HP text color follows the remaining HP ratio. By default it is green at 50% or more, yellow at 25% or more, and red below 25%.
+- HP is rounded up, so a living target never shows `0.0`. A killed target shows `0.0`.
+- Optional extras: the damage of the latest hit, a text HP bar (`<bar>`), and a display that stays on screen for a set time.
+- Armor stands, and hits on yourself, are ignored. You can also exclude worlds and entity types.
+- Command messages are shown in the player's client language: English, Japanese, Chinese (Simplified Chinese text for every `zh` locale) or Korean. Other languages and the console get English.
 
 ## Commands
 
-| Command | Description | Permission |
+| Command | What it does | Permission |
 |---|---|---|
-| `/hithealth` | Toggle your own HP display on or off | `hithealth.toggle` (everyone) |
-| `/hithealth on` | Turn on your own HP display | `hithealth.toggle` (everyone) |
-| `/hithealth off` | Turn off your own HP display | `hithealth.toggle` (everyone) |
-| `/hithealth reload` | Reload `config.yml` | `hithealth.reload` (OP) |
+| `/hithealth` | Toggle your own HP display on or off | `hithealth.toggle` |
+| `/hithealth on` | Turn your own HP display on | `hithealth.toggle` |
+| `/hithealth off` | Turn your own HP display off | `hithealth.toggle` |
+| `/hithealth reload` | Reload `config.yml` | `hithealth.reload` |
 
-The off state is saved per player in `plugins/HitHealth/players.yml` and persists across server restarts.
+`on`, `off` and the toggle can only be used by players. `reload` also works from the console. Players who turn the display off are saved in `plugins/HitHealth/players.yml`, so the setting survives server restarts.
 
 ## Permissions
 
-| Permission | Description | Default |
+| Permission | What it allows | Default |
 |---|---|---|
-| `hithealth.use` | Displays HP when attacking targets | everyone |
-| `hithealth.toggle` | Allows toggling your own display with `/hithealth` | everyone |
-| `hithealth.reload` | Allows reloading configuration with `/hithealth reload` | OP |
+| `hithealth.use` | See the HP display when attacking | Everyone |
+| `hithealth.toggle` | Use `/hithealth`, `/hithealth on` and `/hithealth off` | Everyone |
+| `hithealth.reload` | Use `/hithealth reload` | OP |
 
-## Configuration (`plugins/HitHealth/config.yml`)
+## Configuration
 
-```yaml
-# MiniMessage placeholders: <name>, <hp>, <max>, <damage>, <color>...</color>, <bar>
-format: "<white><name></white> <color>❤ <hp>/<max></color>"
-# format: "<white><name></white> <bar> <color><hp>/<max></color>"
-
-thresholds:
-  high: 0.5    # at or above this ratio: colors.high
-  low: 0.25    # at or above this ratio: colors.mid, below it: colors.low
-colors:
-  high: "#55FF55"
-  mid: "#FFFF55"
-  low: "#FF5555"
-
-decimals: 1          # decimal places for HP (0-2)
-show-players: true   # also show HP when attacking players
-
-damage:
-  enabled: false
-  format: " <gray>(-<damage>)</gray>"  # appended when enabled
-
-bar:
-  length: 10               # segments (1-40)
-  full: "■"                # filled character(s), non-empty
-  empty: "□"               # empty character(s), may be empty
-  empty-color: "#555555"   # filled segments use the <color> color
-
-display:
-  mode: actionbar          # actionbar, bossbar, or both (case-insensitive)
-  duration-seconds: 0.0    # 0: send once; positive: refresh until expiry (max 60)
-
-bossbar:
-  color-by-health: true    # GREEN / YELLOW / RED from thresholds.high / thresholds.low
-  color: RED               # used when color-by-health is false
-  overlay: PROGRESS        # PROGRESS, NOTCHED_6, NOTCHED_10, NOTCHED_12, NOTCHED_20
-  hide-after-seconds: 3.0  # used only when display.duration-seconds is 0
-
-placeholderapi:
-  target-timeout-seconds: 10  # placeholders expire after this many seconds (1-600)
-
-exclusions:
-  enabled: true
-  worlds: []                        # example: [world_nether, lobby]
-  entity-types: []                  # example: [WITHER, ENDER_DRAGON]
-```
+Edit `plugins/HitHealth/config.yml`, then run `/hithealth reload`. The reload stops every display that is on screen and applies the new settings from the next hit.
 
 | Key | Default | Description |
 |---|---|---|
-| `format` | `"<white><name></white> <color>❤ <hp>/<max></color>"` | Action bar/boss bar text using MiniMessage. Supported placeholders: `<name>`, `<hp>`, `<max>`, `<damage>`, `<color>`, `<bar>`. |
-| `thresholds.high` | `0.5` | Ratio threshold for the high health color (at or above 50%). |
-| `thresholds.low` | `0.25` | Ratio threshold for the medium health color (at or above 25%; below it uses low). |
-| `colors.high` | `"#55FF55"` | Color hex code when remaining HP is at or above `thresholds.high`. |
-| `colors.mid` | `"#FFFF55"` | Color hex code when remaining HP is between `thresholds.low` and `thresholds.high`. |
-| `colors.low` | `"#FF5555"` | Color hex code when remaining HP is below `thresholds.low`. |
-| `decimals` | `1` | Number of decimal places to display for HP and damage (between 0 and 2). |
-| `show-players` | `true` | Whether to show HP when attacking other players. |
-| `damage.enabled` | `false` | Append the configured damage suffix to the main format. |
-| `damage.format` | `" <gray>(-<damage>)</gray>"` | MiniMessage suffix with the same placeholders as `format`; include any desired leading space. |
-| `bar.length` | `10` | Number of segments in the `<bar>` placeholder (1-40). |
-| `bar.full` | `"■"` | Non-empty string used for filled segments. |
-| `bar.empty` | `"□"` | String used for empty segments; may be empty. |
-| `bar.empty-color` | `"#555555"` | Hex color for empty segments. Filled segments use the current `<color>`. |
-| `display.mode` | `actionbar` | `actionbar`, `bossbar`, or `both`, case-insensitively. |
-| `display.duration-seconds` | `0.0` | Zero sends once and lets the client fade naturally. A positive value refreshes once per second until expiry, then clears the display. Maximum 60 seconds. |
-| `bossbar.color-by-health` | `true` | Use `GREEN` / `YELLOW` / `RED` based on `thresholds.high` and `thresholds.low`. |
-| `bossbar.color` | `RED` | Boss bar color when `color-by-health` is `false`. Uses `BossBar.Color` names. |
-| `bossbar.overlay` | `PROGRESS` | Boss bar overlay: `PROGRESS`, `NOTCHED_6`, `NOTCHED_10`, `NOTCHED_12`, or `NOTCHED_20`. |
-| `bossbar.hide-after-seconds` | `3.0` | Boss bar lifetime when `display.duration-seconds` is `0`. Must be greater than 0 and at most 60. |
-| `placeholderapi.target-timeout-seconds` | `10` | How long the latest hit remains available to PlaceholderAPI placeholders (1-600 seconds). |
-| `exclusions.enabled` | `true` | Apply both exclusion lists. Set to `false` to bypass the lists without deleting them. |
-| `exclusions.worlds` | `[]` | Target world names to ignore, case-insensitively. Empty means no world exclusions. |
-| `exclusions.entity-types` | `[]` | Bukkit `EntityType` names to ignore, case-insensitively, such as `ZOMBIE`, `WITHER` or `PLAYER`. Empty means no entity-type exclusions. |
+| `format` | `"<white><name></white> <color>❤ <hp>/<max></color>"` | Display text in MiniMessage format. Placeholders: `<name>`, `<hp>`, `<max>`, `<damage>`, `<color>...</color>`, `<bar>`. |
+| `thresholds.high` | `0.5` | At or above this HP ratio, `colors.high` is used. |
+| `thresholds.low` | `0.25` | At or above this HP ratio, `colors.mid` is used. Below it, `colors.low` is used. |
+| `colors.high` | `"#55FF55"` | Hex color for high HP. |
+| `colors.mid` | `"#FFFF55"` | Hex color for medium HP. |
+| `colors.low` | `"#FF5555"` | Hex color for low HP. |
+| `decimals` | `1` | Decimal places for HP and damage, from 0 to 2. |
+| `show-players` | `true` | Also show HP when attacking players. |
+| `damage.enabled` | `false` | Append `damage.format` to the end of `format`. |
+| `damage.format` | `" <gray>(-<damage>)</gray>"` | Text appended when `damage.enabled` is `true`. Uses the same placeholders as `format`. Include a leading space if you want one. |
+| `bar.length` | `10` | Number of segments in `<bar>`, from 1 to 40. |
+| `bar.full` | `"■"` | Character(s) for filled segments. Must not be empty. |
+| `bar.empty` | `"□"` | Character(s) for empty segments. May be empty. |
+| `bar.empty-color` | `"#555555"` | Hex color for empty segments. Filled segments use the `<color>` color. |
+| `display.mode` | `actionbar` | Where to show the text: `actionbar`, `bossbar` or `both`. Not case-sensitive. |
+| `display.duration-seconds` | `0.0` | `0` sends the text once. A positive value keeps it on screen and refreshes it once per second for this many seconds (up to 60). |
+| `bossbar.color-by-health` | `true` | Color the boss bar `GREEN`, `YELLOW` or `RED` using `thresholds.high` and `thresholds.low`. |
+| `bossbar.color` | `RED` | Boss bar color when `bossbar.color-by-health` is `false`. Any `BossBar.Color` name. |
+| `bossbar.overlay` | `PROGRESS` | Boss bar style: `PROGRESS`, `NOTCHED_6`, `NOTCHED_10`, `NOTCHED_12` or `NOTCHED_20`. |
+| `bossbar.hide-after-seconds` | `3.0` | How long the boss bar stays when `display.duration-seconds` is `0`. Greater than 0 and at most 60. |
+| `placeholderapi.target-timeout-seconds` | `10` | How long, in whole seconds from 1 to 600, the latest hit stays available to PlaceholderAPI. |
+| `exclusions.enabled` | `true` | Apply `exclusions.worlds` and `exclusions.entity-types`. Set to `false` to turn them off without deleting the lists. |
+| `exclusions.worlds` | `[]` | World names where targets are ignored. Not case-sensitive. |
+| `exclusions.entity-types` | `[]` | Bukkit `EntityType` names to ignore, such as `ZOMBIE`, `WITHER` or `PLAYER`. Not case-sensitive. |
 
-### Damage dealt
+### Damage value
 
-Set `damage.enabled: true` to show, for example, `Zombie ❤ 12.0/20.0 (-8.0)`.
-The number represents the latest event's final health damage after mitigation, excludes damage taken by absorption hearts, and is capped to the target's pre-hit health so overkill is not counted. Fully absorbed hits show zero damage.
-This is an event-based damage value, not a before/after HP difference: healing, death protection, or other plugins may affect the target's resulting HP independently.
+With `damage.enabled: true`, the display looks like `Zombie ❤ 12.0/20.0 (-8.0)`.
 
-You can also place `<damage>` directly in the main `format`. That placeholder always resolves; `damage.enabled` controls only the appended suffix. This lets you choose the layout without displaying the damage twice.
+The number is the final damage of that hit after armor and other reductions. Damage taken by absorption hearts is not counted, and the number is capped at the target's HP before the hit, so overkill is not counted. A hit fully taken by absorption shows zero damage. Because the number comes from the damage event, it can differ from the actual HP change when healing, a Totem of Undying or another plugin changes the target's HP.
 
-### Boss bar display
+You can also put `<damage>` directly in `format`. It always works there; `damage.enabled` only controls the appended `damage.format`.
 
-Set `display.mode` to `bossbar` to show the same text on a boss bar instead of the action bar, or `both` to show both. Values are case-insensitive; an invalid value logs one warning and falls back to `actionbar`.
+### Boss bar
 
-- The boss bar is reused per player and its name, progress, and color are updated on every refresh. Progress is the remaining HP ratio clamped to 0-1.
-- With `bossbar.color-by-health: true`, the bar uses `GREEN`, `YELLOW`, or `RED` at the same `thresholds.high` / `thresholds.low` boundaries as the text color. Set it to `false` to use the `bossbar.color` value instead.
-- `bossbar.overlay` accepts `PROGRESS`, `NOTCHED_6`, `NOTCHED_10`, `NOTCHED_12`, or `NOTCHED_20`.
-- A boss bar does not fade by itself. When `display.duration-seconds` is `0`, boss bar and both modes use `bossbar.hide-after-seconds` (greater than 0 and at most 60) as the display duration. In `both` mode the action bar is also resent once per second for that period.
-- Boss bars are hidden on expiry, `/hithealth off`, player quit, config reload, and plugin disable. Changing the mode applies on the next hit, or immediately after `/hithealth reload` cancels any active display.
-- Boss bar mode avoids action-bar conflicts with other plugins. `both` mode still shares the action bar and can be overwritten by other action-bar plugins.
+Set `display.mode` to `bossbar` to show the text on a boss bar instead of the action bar, or `both` to use both.
 
-### HP bar placeholder
+- Each player gets one boss bar. Its text, fill and color are updated on every refresh. The fill is the remaining HP ratio, from 0 to 1.
+- A boss bar does not fade by itself. When `display.duration-seconds` is `0`, the `bossbar` and `both` modes keep the display for `bossbar.hide-after-seconds` instead. In `both` mode the action bar is also resent once per second during that time.
+- The boss bar is hidden when the time runs out, on `/hithealth off`, when the player leaves, on `/hithealth reload`, and when the plugin is disabled.
 
-Add `<bar>` anywhere in `format` or `damage.format`, for example:
+### HP bar
+
+Put `<bar>` anywhere in `format` or `damage.format`:
 
 ```yaml
 format: "<white><name></white> <bar> <color><hp>/<max></color>"
 ```
 
-The filled segment count is `ceil(ratio * bar.length)` while the target is alive, so a living target always shows at least one filled segment. A dead target shows no filled segments. Filled segments use the same color as `<color>`; empty segments use `bar.empty-color`. The configured `full`, `empty`, and `empty-color` values are inserted as a component, so they cannot inject MiniMessage tags.
+The number of filled segments is `ceil(HP ratio × bar.length)`. A living target always has at least one filled segment, and a dead target has none. The `bar.full`, `bar.empty` and `bar.empty-color` values are inserted as plain text, so MiniMessage tags in them are not interpreted.
 
-### PlaceholderAPI
+### Display duration
 
-If [PlaceholderAPI](https://www.spigotmc.org/resources/placeholderapi.6245/) is installed, HitHealth registers an optional expansion with the `hithealth` identifier. No configuration is required, and the plugin still loads normally without PlaceholderAPI. When a placeholder is requested off the server thread (for example by an asynchronous scoreboard), HP values come from the latest display instead of the live entity.
+- With the default `0`, the text is sent once and fades from the action bar on its own.
+- The first display is sent one server tick after the hit, once the target's new HP is known.
+- With a positive value such as `3.0`, the target's HP is refreshed once per second until the time runs out, and then the display is cleared. Every new hit replaces the target and damage and restarts the timer. The time is measured from the first display.
+- Fractions are rounded up to the next server tick (normally 1/20 second). Real time depends on the server's tick rate.
+- Turning the display off, leaving the server, `/hithealth reload` and disabling the plugin all stop the display.
 
-| Placeholder | Description |
+### Exclusions
+
+- A target is ignored if its world or its entity type is in a list. The target's world is checked, not the attacker's.
+- Use Bukkit enum names such as `ENDERMAN`. Translated names and IDs such as `minecraft:enderman` are not accepted.
+- `show-players: false` and the armor stand rule still apply when `exclusions.enabled` is `false`.
+
+### Invalid values
+
+The configuration is checked when it is loaded. For each invalid entry, a warning is written to the console and a fallback is used:
+
+| Setting | When it is invalid |
 |---|---|
-| `%hithealth_enabled%` | `true` or `false` for the player's own display toggle. |
-| `%hithealth_target_name%` | Plain-text name of the latest hit target, localized for the player's client language. |
-| `%hithealth_target_hp%` | Remaining HP of the live target, using the same formatting as `<hp>`. |
-| `%hithealth_target_max%` | Max HP of the live target, using the same formatting as `<max>`. |
-| `%hithealth_target_damage%` | Damage of the latest displayed hit, using the same formatting as `<damage>`. |
-| `%hithealth_target_percent%` | Remaining HP as an integer percentage, rounded up while alive and `0` when dead. |
-| `%hithealth_target_bar%` | The `<bar>` placeholder as plain text without colors. |
+| `format`, `damage.format` | Default text is used if the MiniMessage text cannot be parsed. |
+| `thresholds.high`, `thresholds.low` | Both go back to `0.5` and `0.25` unless both are numbers from 0 to 1 and `high` is at least `low`. |
+| `colors.*`, `bar.empty-color` | Default color is used. |
+| `decimals` | Whole numbers outside 0–2 are clamped to 0 or 2. Anything else becomes `1`. |
+| `bar.length`, `bar.full`, `bar.empty` | Default value is used. |
+| `display.mode` | `actionbar` is used. |
+| `display.duration-seconds` | Negative, infinite or non-numeric values become `0`. Values above 60 become 60. |
+| `bossbar.color`, `bossbar.overlay`, `bossbar.hide-after-seconds` | Default value is used. |
+| `placeholderapi.target-timeout-seconds` | `10` is used unless it is a whole number from 1 to 600. |
+| `true`/`false` settings | Default value is used. |
+| Entries in `exclusions.worlds`, `exclusions.entity-types` | The entry is skipped. |
 
-The target placeholders refer to the player's latest displayed hit and return an empty string when there is no target, when the player is offline, or when the hit is older than `placeholderapi.target-timeout-seconds`. HP is `0` if the entity is gone or dead. Unknown placeholders return null so other expansions can handle them.
+## PlaceholderAPI
 
-### Display duration and exclusions
+When [PlaceholderAPI](https://www.spigotmc.org/resources/placeholderapi.6245/) is installed, HitHealth registers placeholders under the `hithealth` identifier. Nothing needs to be configured, and HitHealth works normally without PlaceholderAPI.
 
-- The default duration, `0`, preserves the single-send behavior and schedules no repeating refreshes. The client controls its natural action bar fade. In `bossbar` or `both` mode, `0` means "use `bossbar.hide-after-seconds`" instead.
-- The initial display is sent one server tick after the damage event so the target's updated HP is available. A positive duration is measured from that first display.
-- A positive duration, for example `3.0`, refreshes the current target's remaining HP once per second. Each eligible hit replaces the active display, records the new hit's damage, and restarts the duration. Damage stays tied to that hit while HP is refreshed.
-- Positive fractional durations round up to the next server tick (normally 1/20 second). Invalid, negative, or non-finite values fall back to `0`; values above 60 are limited to 60. Server tick rate affects real-world timing.
-- Turning the display off, leaving the server, reloading configuration, or disabling the plugin cancels pending/active displays and hides any boss bar. A reload applies a fresh configuration snapshot to subsequent hits.
-- A target is excluded when either its world or its entity type matches a list. World matching uses the target's world, not the attacker's. Use Bukkit enum names such as `ENDERMAN`, not localized names or `minecraft:enderman`.
-- `show-players: false` and the built-in armor-stand filter remain effective even when `exclusions.enabled: false`.
-- Invalid list entries and entity-type names are ignored with a console warning. Unsupported boolean values fall back to the relevant default. Formatting values are also validated on load; invalid colors, thresholds, bar settings, boss bar settings, and display modes use safe defaults.
+| Placeholder | Value |
+|---|---|
+| `%hithealth_enabled%` | `true` or `false`: whether the player's own display is on. |
+| `%hithealth_target_name%` | Name of the latest target as plain text, in the player's client language. |
+| `%hithealth_target_hp%` | Remaining HP of the target, formatted like `<hp>`. |
+| `%hithealth_target_max%` | Max HP of the target, formatted like `<max>`. |
+| `%hithealth_target_damage%` | Damage of the latest hit, formatted like `<damage>`. |
+| `%hithealth_target_percent%` | Remaining HP as a whole-number percentage. Rounded up while alive, `0` when dead. |
+| `%hithealth_target_bar%` | The `<bar>` text without colors. |
 
-Edit `plugins/HitHealth/config.yml`, then run `/hithealth reload` to apply changes. Other plugins that use the action bar can overwrite the action-bar display, and a timed display can overwrite theirs while it is active; use `display.mode: bossbar` to avoid that conflict.
+- The `target_*` placeholders use the latest hit that was shown to the player. They return an empty string when there is no such hit, when the player is offline, or when the hit is older than `placeholderapi.target-timeout-seconds`.
+- HP is `0` when the target has died or no longer exists.
+- When a placeholder is requested outside the server thread (for example by an asynchronous scoreboard), the values come from the last time the display was drawn, not from the live entity.
+- Unknown `hithealth` placeholders return null, so other expansions can handle them.
+
+## Troubleshooting
+
+| Problem | What to check |
+|---|---|
+| The HP display does not appear | The player has `hithealth.use`, has not turned it off with `/hithealth off`, and the target is not excluded (`show-players`, `exclusions.*`, armor stands). |
+| Another plugin's action bar text replaces the HP display, or the other way round | Set `display.mode: bossbar`. In `both` mode the action bar part can still be overwritten. |
+| A setting seems to be ignored | Look for a HitHealth warning in the console after `/hithealth reload`. See [Invalid values](#invalid-values). |
+| A placeholder is empty | The player has not hit anything shown by HitHealth within `placeholderapi.target-timeout-seconds`. |
 
 ## Build and tests
 
@@ -196,19 +178,24 @@ With Java 21 or later and Maven installed:
 mvn -B package
 ```
 
-The build runs the unit tests and writes `target/hithealth-1.0.0.jar`. To run only the unit tests:
+This runs the unit tests and writes `target/hithealth-1.0.0.jar`. To run only the unit tests:
 
 ```bash
 mvn -B test
 ```
 
-An optional Paper integration probe is available in `scripts/test-hithealth-paper.py`. After building, clone [paper-plugin-kit](https://github.com/spa77k/paper-plugin-kit) next to this repository, place the test server JAR at `paper-plugin-kit/server-data/paper-26.2-129.jar` (or point the `PAPER_SERVER_DATA` environment variable at another server-data folder) and run:
+`scripts/test-hithealth-paper.py` runs an optional check on a real Paper server. It needs Python 3.10 or later and [paper-plugin-kit](https://github.com/spa77k/paper-plugin-kit) cloned next to this repository.
 
-```bash
-JAVA_BIN=/path/to/java python3 scripts/test-hithealth-paper.py
-```
+1. Build the plugin with `mvn -B package`.
+2. Run the script:
 
-The script starts an isolated local server under `target/hithealth-paper-smoke` and writes `eula=true`; run it only if you accept the [Minecraft EULA](https://www.minecraft.net/eula). It requires the server JAR and its runtime dependencies and is separate from the Maven unit tests.
+   ```bash
+   python3 scripts/test-hithealth-paper.py
+   ```
+
+- The script uses `paper-26.2-129.jar` from `paper-plugin-kit/server-data/`, or from the folder in the `PAPER_SERVER_DATA` environment variable. If the JAR is missing, it is downloaded from PaperMC and its SHA-256 is checked. Set `PAPER_NO_DOWNLOAD=1` to turn the download off.
+- Java is taken from `JAVA_BIN`, then `JAVA_HOME`, then Homebrew's OpenJDK, then `java` on `PATH`.
+- The server runs in `target/hithealth-paper-smoke` and the script writes `eula=true`. Run it only if you accept the [Minecraft EULA](https://www.minecraft.net/eula).
 
 ## License
 

@@ -22,13 +22,15 @@ HitHealth에 관심을 가져 주셔서 감사합니다. 버그 제보, 번역, 
    mvn -B package
    ```
 
-5. HP 표시나 `/hithealth` 동작이 바뀌는 변경이라면 Paper 테스트도 실행해 주세요([빌드](README.ko.md#빌드) 참고).
+   Paper 서버 없이 실행되는 단위 테스트(표시 형식, 설정, 피해량, 표시 시작과 종료, 플레이어별 켜기/끄기)도 함께 실행됩니다. 단위 테스트만 실행하려면 `mvn -B test`를 사용하세요.
+
+5. HP 표시나 `/hithealth` 동작이 바뀌는 변경이라면 Paper 테스트도 실행해 주세요([빌드와 테스트](README.ko.md#빌드와-테스트) 참고).
 
    ```bash
    python3 scripts/test-hithealth-paper.py
    ```
 
-   Paper 서버 JAR은 `paper-plugin-kit/server-data/`에서 읽습니다 (`PAPER_SERVER_DATA`로 다른 폴더를 지정할 수 있습니다).
+   Paper 서버 JAR은 `paper-plugin-kit/server-data/`에서 읽습니다 (`PAPER_SERVER_DATA`로 다른 폴더를 지정할 수 있습니다). JAR가 없으면 PaperMC에서 내려받습니다.
 
 6. 사용자에게 보이는 동작이 바뀐다면 `README.md`를 업데이트해 주세요. 번역된 README의 업데이트는 필수는 아니지만 해 주시면 큰 도움이 됩니다.
 

@@ -22,13 +22,15 @@ HitHealth に興味を持っていただきありがとうございます。不�
    mvn -B package
    ```
 
-5. HP の表示や `/hithealth` の動きが変わる変更では、Paper でのテストも実行してください（[ビルド](README.ja.md#ビルド) を参照）。
+   Paper サーバーを起動しない単体テスト（表示の書式、設定、ダメージ、表示の開始と終了、プレイヤーごとのオン・オフ）も一緒に走ります。単体テストだけを走らせるときは `mvn -B test` を使います。
+
+5. HP の表示や `/hithealth` の動きが変わる変更では、Paper でのテストも実行してください（[ビルドとテスト](README.ja.md#ビルドとテスト) を参照）。
 
    ```bash
    python3 scripts/test-hithealth-paper.py
    ```
 
-   Paper のサーバーJARは `paper-plugin-kit/server-data/` から読みます（`PAPER_SERVER_DATA` で別のフォルダも指定できます）。
+   Paper のサーバーJARは `paper-plugin-kit/server-data/` から読みます（`PAPER_SERVER_DATA` で別のフォルダも指定できます）。JARがなければ PaperMC からダウンロードします。
 
 6. 利用者から見た動きが変わる場合は、`README.md` を更新してください。翻訳版 README の更新は必須ではありませんが、してもらえると助かります。
 

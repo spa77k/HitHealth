@@ -22,13 +22,15 @@
    mvn -B package
    ```
 
-5. 如果改动会影响 HP 的显示或 `/hithealth` 的行为，请同时运行 Paper 测试（参阅 [构建](README.zh-CN.md#构建)）：
+   该命令还会运行不需要启动 Paper 服务器的单元测试（格式、配置、伤害、显示的开始与结束、玩家开关设置）。只运行单元测试时使用 `mvn -B test`。
+
+5. 如果改动会影响 HP 的显示或 `/hithealth` 的行为，请同时运行 Paper 测试（参阅 [构建与测试](README.zh-CN.md#构建与测试)）：
 
    ```bash
    python3 scripts/test-hithealth-paper.py
    ```
 
-   Paper 服务器 JAR 从 `paper-plugin-kit/server-data/` 读取（可通过 `PAPER_SERVER_DATA` 指定其他文件夹）。
+   Paper 服务器 JAR 从 `paper-plugin-kit/server-data/` 读取（可通过 `PAPER_SERVER_DATA` 指定其他文件夹）。JAR 不存在时会从 PaperMC 下载。
 
 6. 如果改动影响用户可见的行为，请更新 `README.md`。翻译版 README 的更新不是必需的，但我们很感谢你这样做。
 

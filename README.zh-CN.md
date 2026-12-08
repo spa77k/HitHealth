@@ -2,7 +2,7 @@
 
 [English](README.md) | [日本語](README.ja.md) | **简体中文** | [한국어](README.ko.md)
 
-一款 PaperMC 插件，在动作栏或 Boss 栏上显示所攻击目标的剩余生命值。
+HitHealth 是一款面向 Minecraft 服务器（Paper）的插件。玩家攻击生物或其他玩家时，会在该玩家的动作栏、Boss 栏或两者上显示目标的名称和剩余生命值。
 
 ```
 僵尸 ❤ 12.0/20.0
@@ -10,175 +10,192 @@
 
 ## 运行环境
 
-- Minecraft 服务器：PaperMC 26.2、26.3（Paper API `1.21.4` 及以上）
+- 服务器：Paper 26.2、26.3（Paper API `1.21.4` 及以上）
 - Java：21 及以上
-- 前置插件：无（可选支持 PlaceholderAPI 2.12.3 及以上；2.11.x 无法在 Paper 26.x 上加载）
-- 基岩版兼容：通过 Geyser 接入的基岩版玩家同样可以正常显示
-
-## 功能
-
-- 攻击生物或玩家时，攻击者会看到目标的名称及剩余生命值。
-- 可选择在动作栏、Boss 栏或两者同时显示（`display.mode`）。Boss 栏模式可避免与其他使用动作栏的插件互相覆盖。
-- 支持近战攻击（如剑）、弹射物（弓、弩、三叉戟等）以及已驯服宠物（如狼）的攻击。
-- 生命值颜色会根据剩余生命值比例动态变化（默认：50% 及以上为绿色，25% 及以上为黄色，低于 25% 为红色）。
-- 已命名的生物显示其自定义名称，未命名的生物则按照各玩家客户端的游戏语言显示对应名称。
-- 击杀目标时显示 `0.0`。存活目标的生命值向上取整，避免存活状态下显示为 `0.0`。
-- 可使用 `<bar>` 占位符显示文本生命值条。
-- 可配置伤害显示、显示时长，以及按世界或实体类型排除目标。
-- 可选提供针对最近一次攻击的 PlaceholderAPI 占位符。
-- 忽略盔甲架。
-- 插件提示信息会根据玩家客户端语言显示英语、日语、简体中文或韩语（其他语言默认为英语）。
+- 必需插件：无
+- 可选：使用[占位符](#placeholderapi)时需要 PlaceholderAPI 2.12.3 及以上。PlaceholderAPI 2.11.x 无法在 Paper 26.x 上加载。
+- 通过 Geyser 加入的基岩版玩家同样能看到显示。
 
 ## 安装
 
 1. 从 Releases 下载 `hithealth-1.0.0.jar`。
-2. 将 JAR 文件放入服务器的 `plugins/` 目录中。
-3. 重启服务器。
+2. 将 JAR 放入服务器的 `plugins/` 文件夹。
+3. 重启服务器。首次启动时会生成 `plugins/HitHealth/config.yml`。
+
+默认所有玩家都能看到生命值显示，无需修改配置即可使用。
+
+## 显示内容
+
+- 直接攻击、自己射出的弹射物（弓、弩、三叉戟等）以及已驯服宠物（如狼）的攻击都会显示。宠物的攻击仅在主人在线时显示。
+- 有自定义名称的生物显示该名称，其他生物按各玩家客户端语言显示生物名称。
+- 生命值文字的颜色随剩余比例变化。默认 50% 及以上为绿色，25% 及以上为黄色，低于 25% 为红色。
+- 生命值向上取整显示，因此存活的目标不会显示 `0.0`。被击杀的目标显示 `0.0`。
+- 可选功能：显示最近一次攻击的伤害、文本生命值条（`<bar>`）、在设定时间内持续显示。
+- 攻击盔甲架和对自己造成的伤害不会显示。也可以按世界或实体类型排除目标。
+- 命令消息按玩家客户端语言显示为英语、日语、中文（所有 `zh` 语言均显示简体中文）或韩语。其他语言和控制台显示英语。
 
 ## 命令
 
-| 命令 | 说明 | 权限 |
+| 命令 | 作用 | 权限 |
 |---|---|---|
-| `/hithealth` | 切换自己的生命值显示开关 | `hithealth.toggle`（所有人） |
-| `/hithealth on` | 开启自己的生命值显示 | `hithealth.toggle`（所有人） |
-| `/hithealth off` | 关闭自己的生命值显示 | `hithealth.toggle`（所有人） |
-| `/hithealth reload` | 重新加载 `config.yml` | `hithealth.reload`（OP） |
+| `/hithealth` | 切换自己的生命值显示开关 | `hithealth.toggle` |
+| `/hithealth on` | 开启自己的生命值显示 | `hithealth.toggle` |
+| `/hithealth off` | 关闭自己的生命值显示 | `hithealth.toggle` |
+| `/hithealth reload` | 重新加载 `config.yml` | `hithealth.reload` |
 
-每个玩家的关闭状态会保存在 `plugins/HitHealth/players.yml` 中，服务器重启后依然有效。
+切换、`on` 和 `off` 只能由玩家使用。`reload` 也可以在控制台执行。关闭显示的玩家会保存在 `plugins/HitHealth/players.yml` 中，服务器重启后仍保持关闭。
 
 ## 权限
 
-| 权限 | 说明 | 默认 |
+| 权限 | 允许的操作 | 默认 |
 |---|---|---|
-| `hithealth.use` | 攻击目标时显示其生命值 | 所有人 |
-| `hithealth.toggle` | 允许使用 `/hithealth` 切换自己的生命值显示 | 所有人 |
-| `hithealth.reload` | 允许使用 `/hithealth reload` 重新加载配置 | OP |
+| `hithealth.use` | 攻击时看到生命值显示 | 所有人 |
+| `hithealth.toggle` | 使用 `/hithealth`、`/hithealth on`、`/hithealth off` | 所有人 |
+| `hithealth.reload` | 使用 `/hithealth reload` | OP |
 
-## 配置（`plugins/HitHealth/config.yml`）
+## 配置
 
-```yaml
-# MiniMessage 格式。<name>：目标名称，<hp>：剩余生命值，<max>：最大生命值，<damage>：最近一次伤害
-# <color>...</color>：按剩余生命值变化的颜色，<bar>：生命值条
-format: "<white><name></white> <color>❤ <hp>/<max></color>"
-# format: "<white><name></white> <bar> <color><hp>/<max></color>"
-
-thresholds:
-  high: 0.5    # 达到此比例及以上使用 colors.high
-  low: 0.25    # 达到此比例及以上使用 colors.mid，低于此比例使用 colors.low
-colors:
-  high: "#55FF55"
-  mid: "#FFFF55"
-  low: "#FF5555"
-
-decimals: 1          # 生命值的小数位数（0-2）
-show-players: true   # 攻击玩家时也显示
-
-bar:
-  length: 10               # 段数（1-40）
-  full: "■"                # 填充段字符（不能为空）
-  empty: "□"               # 空白段字符（可以为空）
-  empty-color: "#555555"   # 填充段使用 <color> 的颜色
-
-display:
-  mode: actionbar          # actionbar、bossbar 或 both（不区分大小写）
-  duration-seconds: 0.0    # 0：只发送一次；正数：持续刷新直到到期（最大 60 秒）
-
-bossbar:
-  color-by-health: true    # 根据 thresholds.high / thresholds.low 使用 GREEN / YELLOW / RED
-  color: RED               # color-by-health 为 false 时使用的颜色
-  overlay: PROGRESS        # PROGRESS、NOTCHED_6、NOTCHED_10、NOTCHED_12、NOTCHED_20
-  hide-after-seconds: 3.0  # 仅在 display.duration-seconds 为 0 时使用
-
-placeholderapi:
-  target-timeout-seconds: 10  # 占位符保留最近一次攻击的秒数（1-600）
-
-exclusions:
-  enabled: true
-  worlds: []           # 例如: [world_nether, lobby]
-  entity-types: []     # 例如: [WITHER, ENDER_DRAGON]
-```
+编辑 `plugins/HitHealth/config.yml` 后执行 `/hithealth reload` 即可生效。重新加载会停止所有正在显示的内容，从下一次攻击开始使用新配置。
 
 | 配置项 | 默认值 | 说明 |
 |---|---|---|
-| `format` | `"<white><name></white> <color>❤ <hp>/<max></color>"` | 动作栏/Boss 栏文本格式（MiniMessage 格式）。支持的占位符：`<name>`、`<hp>`、`<max>`、`<damage>`、`<color>`、`<bar>` |
-| `thresholds.high` | `0.5` | 高生命值颜色的比例阈值（50% 及以上） |
-| `thresholds.low` | `0.25` | 中生命值颜色的比例阈值（25% 及以上，低于此值使用低生命值颜色） |
-| `colors.high` | `"#55FF55"` | 生命值比例达到或超过 `thresholds.high` 时的颜色代码 |
-| `colors.mid` | `"#FFFF55"` | 生命值比例在 `thresholds.low` 与 `thresholds.high` 之间时的颜色代码 |
-| `colors.low` | `"#FF5555"` | 生命值比例低于 `thresholds.low` 时的颜色代码 |
-| `decimals` | `1` | 生命值和伤害的小数位数（0-2） |
-| `show-players` | `true` | 攻击其他玩家时是否也显示生命值 |
-| `bar.length` | `10` | `<bar>` 的段数（1-40） |
-| `bar.full` | `"■"` | 填充段使用的非空字符串 |
-| `bar.empty` | `"□"` | 空白段使用的字符串，可以为空 |
-| `bar.empty-color` | `"#555555"` | 空白段的十六进制颜色。填充段使用当前的 `<color>` |
-| `display.mode` | `actionbar` | `actionbar`、`bossbar` 或 `both`，不区分大小写 |
-| `display.duration-seconds` | `0.0` | 0 表示只发送一次，由客户端自然淡出。正数表示每秒刷新，到期后清除。最大 60 秒 |
-| `bossbar.color-by-health` | `true` | 根据 `thresholds.high` / `thresholds.low` 使用 `GREEN` / `YELLOW` / `RED` |
-| `bossbar.color` | `RED` | `color-by-health` 为 `false` 时使用的 Boss 栏颜色（`BossBar.Color` 名称） |
-| `bossbar.overlay` | `PROGRESS` | Boss 栏样式：`PROGRESS`、`NOTCHED_6`、`NOTCHED_10`、`NOTCHED_12`、`NOTCHED_20` |
-| `bossbar.hide-after-seconds` | `3.0` | `display.duration-seconds` 为 `0` 时的 Boss 栏显示时间（大于 0 且不超过 60） |
-| `placeholderapi.target-timeout-seconds` | `10` | PlaceholderAPI 占位符保留最近一次攻击的秒数（1-600） |
-| `exclusions.enabled` | `true` | 应用两个排除列表。设为 `false` 可在保留列表的同时停用筛选 |
-| `exclusions.worlds` | `[]` | 要排除的目标世界名称，不区分大小写。空列表表示不排除世界 |
-| `exclusions.entity-types` | `[]` | 要排除的 Bukkit `EntityType` 名称，如 `ZOMBIE`，不区分大小写。空列表表示不排除实体类型 |
+| `format` | `"<white><name></white> <color>❤ <hp>/<max></color>"` | 显示的文本（MiniMessage 格式）。可用占位符：`<name>`、`<hp>`、`<max>`、`<damage>`、`<color>...</color>`、`<bar>` |
+| `thresholds.high` | `0.5` | 生命值比例达到此值及以上时使用 `colors.high` |
+| `thresholds.low` | `0.25` | 生命值比例达到此值及以上时使用 `colors.mid`，低于此值使用 `colors.low` |
+| `colors.high` | `"#55FF55"` | 生命值较高时的十六进制颜色 |
+| `colors.mid` | `"#FFFF55"` | 生命值中等时的十六进制颜色 |
+| `colors.low` | `"#FF5555"` | 生命值较低时的十六进制颜色 |
+| `decimals` | `1` | 生命值和伤害的小数位数（0–2） |
+| `show-players` | `true` | 攻击玩家时也显示 |
+| `damage.enabled` | `false` | 在 `format` 末尾追加 `damage.format` |
+| `damage.format` | `" <gray>(-<damage>)</gray>"` | `damage.enabled` 为 `true` 时追加的文本。可使用与 `format` 相同的占位符。如需前导空格请自行加入 |
+| `bar.length` | `10` | `<bar>` 的段数（1–40） |
+| `bar.full` | `"■"` | 填充段的字符，不能为空 |
+| `bar.empty` | `"□"` | 空白段的字符，可以为空 |
+| `bar.empty-color` | `"#555555"` | 空白段的十六进制颜色。填充段使用 `<color>` 的颜色 |
+| `display.mode` | `actionbar` | 显示位置：`actionbar`、`bossbar` 或 `both`（不区分大小写） |
+| `display.duration-seconds` | `0.0` | `0` 表示只发送一次。正数表示在该秒数内（最多 60）持续显示并每秒刷新 |
+| `bossbar.color-by-health` | `true` | 按 `thresholds.high` 和 `thresholds.low` 将 Boss 栏设为 `GREEN`、`YELLOW` 或 `RED` |
+| `bossbar.color` | `RED` | `bossbar.color-by-health` 为 `false` 时的 Boss 栏颜色（`BossBar.Color` 名称） |
+| `bossbar.overlay` | `PROGRESS` | Boss 栏样式：`PROGRESS`、`NOTCHED_6`、`NOTCHED_10`、`NOTCHED_12` 或 `NOTCHED_20` |
+| `bossbar.hide-after-seconds` | `3.0` | `display.duration-seconds` 为 `0` 时 Boss 栏的显示秒数（大于 0 且不超过 60） |
+| `placeholderapi.target-timeout-seconds` | `10` | 最近一次攻击可供 PlaceholderAPI 读取的秒数（1–600 的整数） |
+| `exclusions.enabled` | `true` | 启用 `exclusions.worlds` 和 `exclusions.entity-types`。设为 `false` 可保留列表但停止排除 |
+| `exclusions.worlds` | `[]` | 忽略目标的世界名称（不区分大小写） |
+| `exclusions.entity-types` | `[]` | 要忽略的 Bukkit `EntityType` 名称，如 `ZOMBIE`、`WITHER`、`PLAYER`（不区分大小写） |
 
-### Boss 栏显示
+### 伤害数值
 
-将 `display.mode` 设为 `bossbar` 可在 Boss 栏显示与动作栏相同的文本，设为 `both` 则同时显示。值不区分大小写；无效值会在加载时警告一次并回退到 `actionbar`。
+设置 `damage.enabled: true` 后，显示类似 `僵尸 ❤ 12.0/20.0 (-8.0)`。
 
-- Boss 栏按玩家复用同一条，在每次刷新时更新名称、进度和颜色。进度是限制在 0-1 的剩余生命值比例。
-- `bossbar.color-by-health: true` 时，使用与文字颜色相同的 `thresholds.high` / `thresholds.low` 边界选择 `GREEN` / `YELLOW` / `RED`。设为 `false` 时使用 `bossbar.color`。
-- `bossbar.overlay` 可选 `PROGRESS`、`NOTCHED_6`、`NOTCHED_10`、`NOTCHED_12`、`NOTCHED_20`。
-- Boss 栏不会自行淡出。当 `display.duration-seconds` 为 `0` 时，bossbar 和 both 模式使用 `bossbar.hide-after-seconds`（大于 0 且不超过 60）作为显示时长。both 模式下动作栏也会在该时间内每秒重新发送。
-- Boss 栏会在到期、`/hithealth off`、玩家退出、重载配置和停用插件时隐藏。模式变更从下一次攻击开始生效，`/hithealth reload` 会立即取消正在进行的显示。
-- Boss 栏模式可避免与其他动作栏插件冲突。both 模式仍会使用动作栏，可能被其他插件覆盖。
+该数值是这次攻击经护甲等减伤后的最终伤害。被伤害吸收之心承受的部分不计入，并以攻击前的生命值为上限，因此击杀时的溢出伤害也不计入。完全被伤害吸收抵消的攻击显示为零伤害。由于数值取自伤害事件，若治疗、不死图腾或其他插件改变了目标生命值，可能与实际生命值的变化不同。
 
-### 生命值条（`<bar>`）
+也可以直接在 `format` 中写 `<damage>`。`damage.enabled` 只控制是否追加 `damage.format`。
 
-可在 `format` 或 `damage.format` 的任意位置加入 `<bar>`，例如：
+### Boss 栏
+
+将 `display.mode` 设为 `bossbar` 时改为在 Boss 栏显示，设为 `both` 时两处都显示。
+
+- 每位玩家只有一条 Boss 栏，每次刷新时更新文字、进度和颜色。进度为剩余生命值比例（0–1）。
+- Boss 栏不会自行消失。因此当 `display.duration-seconds` 为 `0` 时，`bossbar` 和 `both` 模式会显示 `bossbar.hide-after-seconds` 秒。`both` 模式下，这段时间内动作栏也会每秒重新发送。
+- 在显示时间结束、`/hithealth off`、玩家退出、`/hithealth reload` 以及插件停用时，Boss 栏会隐藏。
+
+### 生命值条
+
+在 `format` 或 `damage.format` 的任意位置写入 `<bar>`：
 
 ```yaml
 format: "<white><name></white> <bar> <color><hp>/<max></color>"
 ```
 
-目标存活时，填充段数为 `ceil(比例 * bar.length)`，因此存活目标至少显示 1 个填充段；目标死亡时不填充。填充段使用与 `<color>` 相同的颜色，空白段使用 `bar.empty-color`。`full`、`empty` 和 `empty-color` 会作为组件插入，不能注入 MiniMessage 标签。
+填充段数为 `ceil(生命值比例 × bar.length)`。存活目标至少填充 1 段，被击杀的目标不填充。`bar.full`、`bar.empty` 和 `bar.empty-color` 的值作为纯文本插入，其中的 MiniMessage 标签不会被解析。
 
-### PlaceholderAPI
+### 显示时长
 
-安装 [PlaceholderAPI](https://www.spigotmc.org/resources/placeholderapi.6245/) 后，HitHealth 会注册标识符为 `hithealth` 的可选扩展。无需额外配置；未安装 PlaceholderAPI 时插件也能正常加载。在服务器线程以外（例如异步计分板）请求时，HP 数值取自最近一次显示，而不是实时读取实体。
+- 默认值 `0` 只发送一次，动作栏文字会自然淡出。
+- 为了取得目标受伤后的生命值，首次显示在攻击后 1 tick 发送。
+- 设为 `3.0` 等正数时，会在时间结束前每秒刷新目标生命值，结束后清除显示。每次新的攻击都会替换目标和伤害，并重新计时。时长从首次显示开始计算。
+- 小数部分向上取整到下一个 tick（通常为 1/20 秒）。实际时长受服务器 tick 速度影响。
+- 关闭显示、退出服务器、`/hithealth reload` 和停用插件都会停止显示。
 
-| 占位符 | 说明 |
+### 排除
+
+- 目标所在世界或实体类型任一在列表中即被忽略。检查的是目标所在的世界，而不是攻击者的世界。
+- 实体类型请使用 `ENDERMAN` 这样的 Bukkit 枚举名，不能使用本地化名称或 `minecraft:enderman` 这样的 ID。
+- 即使 `exclusions.enabled` 为 `false`，`show-players: false` 和盔甲架排除仍然有效。
+
+### 无效值
+
+配置在加载时检查。每个无效项都会在控制台输出警告，并改用以下值：
+
+| 配置 | 无效时使用的值 |
 |---|---|
-| `%hithealth_enabled%` | 玩家自己的显示开关，`true` 或 `false` |
-| `%hithealth_target_name%` | 最近攻击目标的纯文本名称，按玩家客户端语言翻译 |
-| `%hithealth_target_hp%` | 存活目标的剩余生命值，格式与 `<hp>` 相同 |
-| `%hithealth_target_max%` | 目标的最大生命值，格式与 `<max>` 相同 |
-| `%hithealth_target_damage%` | 最近一次显示的攻击伤害，格式与 `<damage>` 相同 |
-| `%hithealth_target_percent%` | 剩余生命值的整数百分比，存活时向上取整，死亡时为 `0` |
-| `%hithealth_target_bar%` | 无颜色的纯文本 `<bar>` |
+| `format`、`damage.format` | 无法按 MiniMessage 解析时使用默认文本 |
+| `thresholds.high`、`thresholds.low` | 除非两者都是 0–1 的数字且 `high` 不小于 `low`，否则两者都恢复为 `0.5` 和 `0.25` |
+| `colors.*`、`bar.empty-color` | 默认颜色 |
+| `decimals` | 超出 0–2 的整数取 0 或 2，非整数为 `1` |
+| `bar.length`、`bar.full`、`bar.empty` | 默认值 |
+| `display.mode` | `actionbar` |
+| `display.duration-seconds` | 负数、无穷大或非数字为 `0`，超过 60 的值为 60 |
+| `bossbar.color`、`bossbar.overlay`、`bossbar.hide-after-seconds` | 默认值 |
+| `placeholderapi.target-timeout-seconds` | 不是 1–600 的整数时为 `10` |
+| `true`/`false` 类配置 | 默认值 |
+| `exclusions.worlds`、`exclusions.entity-types` 中的条目 | 跳过该条目 |
 
-目标类占位符引用玩家最近一次显示的攻击。没有目标、玩家离线，或攻击时间超过 `placeholderapi.target-timeout-seconds` 秒时返回空字符串。实体消失或死亡时 HP 为 `0`。未知占位符返回 null，交由其他扩展处理。
+## PlaceholderAPI
 
-### 伤害、显示时长与排除规则
+安装 [PlaceholderAPI](https://www.spigotmc.org/resources/placeholderapi.6245/) 后，HitHealth 会以 `hithealth` 标识符注册占位符。无需配置；没有 PlaceholderAPI 时 HitHealth 也能正常运行。
 
-修改 `config.yml` 中对应的键并执行 `/hithealth reload` 即可生效。
+| 占位符 | 值 |
+|---|---|
+| `%hithealth_enabled%` | 玩家自己的显示开启时为 `true`，关闭时为 `false` |
+| `%hithealth_target_name%` | 最近目标的名称（玩家客户端语言的纯文本） |
+| `%hithealth_target_hp%` | 目标的剩余生命值，格式同 `<hp>` |
+| `%hithealth_target_max%` | 目标的最大生命值，格式同 `<max>` |
+| `%hithealth_target_damage%` | 最近一次攻击的伤害，格式同 `<damage>` |
+| `%hithealth_target_percent%` | 剩余生命值的整数百分比。存活时向上取整，死亡时为 `0` |
+| `%hithealth_target_bar%` | 去掉颜色的 `<bar>` 文本 |
 
-```yaml
-damage:
-  enabled: false
-  format: " <gray>(-<damage>)</gray>"
+- `target_*` 占位符使用最近一次向该玩家显示的攻击。没有这样的攻击、玩家离线，或攻击已超过 `placeholderapi.target-timeout-seconds` 秒时，返回空字符串。
+- 目标已死亡或已不存在时，生命值为 `0`。
+- 在服务器线程以外（例如异步计分板）请求时，返回的是最近一次显示时的值，而不是实时读取实体。
+- 未知的 `hithealth` 占位符返回 null，交由其他扩展处理。
+
+## 常见问题
+
+| 现象 | 检查项 |
+|---|---|
+| 不显示生命值 | 玩家是否有 `hithealth.use`、是否用 `/hithealth off` 关闭了显示、目标是否被排除（`show-players`、`exclusions.*`、盔甲架） |
+| 与其他插件的动作栏显示互相覆盖 | 设置 `display.mode: bossbar`。`both` 模式下动作栏部分仍可能被覆盖 |
+| 配置似乎没有生效 | 执行 `/hithealth reload` 后查看控制台是否有 HitHealth 的警告，并参阅[无效值](#无效值) |
+| 占位符为空 | 在 `placeholderapi.target-timeout-seconds` 秒内没有 HitHealth 显示过的攻击 |
+
+## 构建与测试
+
+在安装了 Java 21 及以上版本和 Maven 的环境中执行：
+
+```bash
+mvn -B package
 ```
 
-- `damage.enabled: true` 会在原格式后追加伤害，例如 `僵尸 ❤ 12.0/20.0 (-8.0)`。伤害是事件中减伤后的最终生命值伤害，不含伤害吸收之心抵消的部分，并以攻击前的生命值为上限，不计溢出伤害。治疗、死亡保护或其他插件可能使实际生命值变化与该数值不同。
-- `damage.format` 支持与主 `format` 相同的占位符。也可将 `<damage>` 直接放入主格式；`damage.enabled` 仅控制追加的后缀。生命值和伤害共用 `decimals`。
-- `display.duration-seconds: 0` 表示单次发送，由客户端自然淡出（bossbar/both 模式改用 `bossbar.hide-after-seconds`）。正值表示每秒刷新目标生命值，到期后清除。每次有效攻击会替换目标和伤害值，并重新计时。
-- 时长最多60秒，正的小数向上取整至服务器tick。无效值、负数及非有限值回退为0，超过60的值限制为60。实际时长受服务器tick速率影响。
-- 关闭显示、退出服务器、重载配置或停用插件会取消等待中和持续中的显示，并隐藏 Boss 栏。
-- 排除规则匹配目标的世界名称或Bukkit `EntityType` 名称，任一匹配即可，忽略大小写。请使用 `ZOMBIE` 等枚举名，而非本地化名称或 `minecraft:zombie`。无效项会被忽略并在控制台警告。
-- 空列表不排除任何目标。`exclusions.enabled: false` 可保留列表但停用筛选；`show-players: false` 和盔甲架排除规则仍然有效。
+该命令会运行单元测试并生成 `target/hithealth-1.0.0.jar`。只运行单元测试时：
 
-其他插件使用动作栏时，显示可能相互覆盖；可使用 `display.mode: bossbar` 避免冲突。构建与测试步骤见 [English README](README.md#build-and-tests)。
+```bash
+mvn -B test
+```
+
+`scripts/test-hithealth-paper.py` 是在真实 Paper 服务器上检查行为的可选测试。需要 Python 3.10 及以上版本，以及克隆到本仓库旁边的 [paper-plugin-kit](https://github.com/spa77k/paper-plugin-kit)。
+
+1. 用 `mvn -B package` 构建插件。
+2. 运行脚本：
+
+   ```bash
+   python3 scripts/test-hithealth-paper.py
+   ```
+
+- 脚本使用 `paper-plugin-kit/server-data/`（设置环境变量 `PAPER_SERVER_DATA` 时为该文件夹）中的 `paper-26.2-129.jar`。JAR 不存在时会从 PaperMC 下载并校验 SHA-256。设置 `PAPER_NO_DOWNLOAD=1` 可关闭下载。
+- Java 依次从 `JAVA_BIN`、`JAVA_HOME`、Homebrew 的 OpenJDK、`PATH` 中的 `java` 查找。
+- 服务器在 `target/hithealth-paper-smoke` 中运行，脚本会写入 `eula=true`。仅在你同意 [Minecraft EULA](https://www.minecraft.net/eula) 时运行。
 
 ## 许可证
 
