@@ -2,7 +2,7 @@
 
 [English](README.md) | [日本語](README.ja.md) | [简体中文](README.zh-CN.md) | **한국어**
 
-HitHealth는 Minecraft 서버(Paper)용 플러그인입니다. 플레이어가 몹이나 다른 플레이어를 공격하면, 공격한 플레이어의 액션바나 보스바, 또는 둘 다에 대상의 이름과 남은 HP를 표시합니다.
+HitHealth는 방금 공격한 몹이나 플레이어의 이름과 남은 HP를 공격한 사람에게만 보여 주는 Paper 플러그인입니다. 기본 표시 위치는 단축바 위의 액션바입니다. 화면 위쪽의 보스바로 바꾸거나 두 곳에 모두 표시할 수 있습니다.
 
 ```
 좀비 ❤ 12.0/20.0
@@ -10,19 +10,18 @@ HitHealth는 Minecraft 서버(Paper)용 플러그인입니다. 플레이어가 �
 
 ## 요구 사항
 
-- 서버: Paper 26.2·26.3 (Paper API `1.21.4` 이상)
-- Java: 21 이상
-- 필수 플러그인: 없음
-- 선택: [플레이스홀더](#placeholderapi)를 쓰려면 PlaceholderAPI 2.12.3 이상. PlaceholderAPI 2.11.x는 Paper 26.x에서 로드되지 않습니다.
+- **서버:** Paper 26.2 또는 26.3. [Paper 시작 안내](https://docs.papermc.io/paper/getting-started/)에 따라 Java 25 이상으로 서버를 실행합니다.
+- **플러그인 빌드 대상:** Java 21과 Paper API `1.21.4`. 서버 실행에는 Paper 자체의 Java 요구 사항이 적용됩니다.
+- **필수 플러그인:** 없음. [플레이스홀더](#placeholderapi)를 쓰려면 [PlaceholderAPI 2.12.3 이상](https://github.com/PlaceholderAPI/PlaceholderAPI/releases)을 설치합니다.
 - Geyser를 통해 접속한 베드락 에디션 플레이어에게도 표시됩니다.
 
 ## 설치
 
-1. Releases에서 `hithealth-1.0.0.jar`를 다운로드합니다.
-2. 서버의 `plugins/` 폴더에 JAR를 넣습니다.
-3. 서버를 재시작합니다. 처음 시작할 때 `plugins/HitHealth/config.yml`이 만들어집니다.
+1. [HitHealth 1.0.0 릴리스](https://github.com/spa77k/HitHealth/releases/tag/v1.0.0)에서 `hithealth-1.0.0.jar`를 다운로드합니다.
+2. Paper 서버의 `plugins/` 폴더에 JAR를 넣고 서버를 재시작합니다.
+3. 서버에 접속해 몹을 공격합니다. 액션바에 대상의 이름과 HP가 나오면 설치가 완료된 것입니다.
 
-기본적으로 모든 플레이어에게 HP가 표시되므로 설정을 바꾸지 않아도 바로 쓸 수 있습니다.
+처음에는 설정을 바꿀 필요가 없습니다. 첫 실행 시 `plugins/HitHealth/config.yml`이 생성됩니다. 내 화면에서 표시를 끄려면 `/hithealth off`, 다시 켜려면 `/hithealth on`을 입력합니다.
 
 ## 표시 내용
 

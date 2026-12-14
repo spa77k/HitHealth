@@ -2,7 +2,7 @@
 
 **English** | [日本語](README.ja.md) | [简体中文](README.zh-CN.md) | [한국어](README.ko.md)
 
-HitHealth is a Paper plugin for Minecraft servers. When a player hits a mob or another player, it shows the target's name and remaining HP to that player on the action bar, the boss bar, or both.
+HitHealth shows the name and remaining HP of the mob or player you just hit. It runs on Paper and shows the information only to the attacker. By default it appears on the action bar, the line above the hotbar. You can use a boss bar at the top of the screen instead, or use both.
 
 ```
 Zombie ❤ 12.0/20.0
@@ -10,19 +10,18 @@ Zombie ❤ 12.0/20.0
 
 ## Requirements
 
-- Server: Paper 26.2 or 26.3 (Paper API `1.21.4` or later)
-- Java: 21 or later
-- Required plugins: none
-- Optional: PlaceholderAPI 2.12.3 or later, for the [placeholders](#placeholderapi). PlaceholderAPI 2.11.x does not load on Paper 26.x.
-- Bedrock players who join through Geyser also see the display.
+- **Server:** Paper 26.2 or 26.3. Start Paper with Java 25 or later, as specified in the [Paper setup guide](https://docs.papermc.io/paper/getting-started/).
+- **Plugin build target:** Java 21 and Paper API `1.21.4`. Paper has its own Java requirement when you run the server.
+- **Required plugins:** none. Install [PlaceholderAPI 2.12.3 or later](https://github.com/PlaceholderAPI/PlaceholderAPI/releases) if you need the [placeholders](#placeholderapi).
+- Players who join from Bedrock through Geyser can also see the display.
 
 ## Installation
 
-1. Download `hithealth-1.0.0.jar` from Releases.
-2. Put the JAR in the server's `plugins/` folder.
-3. Restart the server. `plugins/HitHealth/config.yml` is created on first start.
+1. Download `hithealth-1.0.0.jar` from [HitHealth 1.0.0](https://github.com/spa77k/HitHealth/releases/tag/v1.0.0).
+2. Put the JAR in your Paper server’s `plugins/` folder and restart the server.
+3. Join the server and hit a mob. You should see its name and HP on your action bar.
 
-Every player sees the HP display by default. No configuration is needed.
+No configuration is needed to get started. The first startup creates `plugins/HitHealth/config.yml`. To hide your own display, run `/hithealth off`; use `/hithealth on` to bring it back.
 
 ## What it shows
 

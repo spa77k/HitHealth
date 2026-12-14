@@ -2,7 +2,7 @@
 
 [English](README.md) | **日本語** | [简体中文](README.zh-CN.md) | [한국어](README.ko.md)
 
-HitHealthは、Minecraftサーバー（Paper）向けのプラグインです。プレイヤーがMobやほかのプレイヤーを攻撃すると、相手の名前と残りHPを、攻撃したプレイヤーのアクションバー（画面下の1行表示）、ボスバー（画面上のバー）、またはその両方に表示します。
+HitHealthは、攻撃した相手の名前と残りHPを自分の画面に表示するPaper用プラグインです。Mobとプレイヤーの両方に使えます。初期設定ではホットバーの上のアクションバーに表示され、画面上部のボスバーや、その両方にも切り替えられます。
 
 ```
 ゾンビ ❤ 12.0/20.0
@@ -10,19 +10,18 @@ HitHealthは、Minecraftサーバー（Paper）向けのプラグインです。
 
 ## 動作環境
 
-- サーバー: Paper 26.2・26.3（Paper API `1.21.4`以降）
-- Java: 21以降
-- 必須のプラグイン: なし
-- 任意: [プレースホルダー](#placeholderapi)を使うときはPlaceholderAPI 2.12.3以降。PlaceholderAPI 2.11.xはPaper 26.xで読み込めません。
+- **サーバー：** Paper 26.2、26.3。[Paperの導入ガイド](https://docs.papermc.io/paper/getting-started/)に従い、Java 25以降でサーバーを起動します。
+- **プラグインのビルド対象：** Java 21、Paper API `1.21.4`。サーバー起動に必要なJavaは、Paper側の条件に従います。
+- **必須プラグイン：** なし。[プレースホルダー](#placeholderapi)を使う場合は、[PlaceholderAPI 2.12.3以降](https://github.com/PlaceholderAPI/PlaceholderAPI/releases)を入れます。
 - Geyser経由で参加する統合版のプレイヤーにも表示されます。
 
 ## 導入手順
 
-1. Releasesから`hithealth-1.0.0.jar`をダウンロードします。
-2. サーバーの`plugins/`フォルダーに置きます。
-3. サーバーを再起動します。初回の起動で`plugins/HitHealth/config.yml`ができます。
+1. [HitHealth 1.0.0](https://github.com/spa77k/HitHealth/releases/tag/v1.0.0)から`hithealth-1.0.0.jar`をダウンロードします。
+2. Paperサーバーの`plugins/`フォルダーにJARを置き、サーバーを再起動します。
+3. サーバーに入り、Mobを攻撃します。アクションバーに相手の名前とHPが出れば使えています。
 
-既定では全員にHPが表示されるので、設定を変えなくてもそのまま使えます。
+導入時に設定を変える必要はありません。初回の起動で`plugins/HitHealth/config.yml`が作られます。自分の表示を消すときは`/hithealth off`、戻すときは`/hithealth on`を使います。
 
 ## 表示される内容
 

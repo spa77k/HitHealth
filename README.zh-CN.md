@@ -2,7 +2,7 @@
 
 [English](README.md) | [日本語](README.ja.md) | **简体中文** | [한국어](README.ko.md)
 
-HitHealth 是一款面向 Minecraft 服务器（Paper）的插件。玩家攻击生物或其他玩家时，会在该玩家的动作栏、Boss 栏或两者上显示目标的名称和剩余生命值。
+HitHealth 是一款 Paper 插件。击中生物或其他玩家时，只有发起攻击的玩家会看到目标名称和剩余生命值。默认显示在快捷栏上方的动作栏，也可以改用屏幕顶部的 Boss 栏，或同时在两处显示。
 
 ```
 僵尸 ❤ 12.0/20.0
@@ -10,19 +10,18 @@ HitHealth 是一款面向 Minecraft 服务器（Paper）的插件。玩家攻击
 
 ## 运行环境
 
-- 服务器：Paper 26.2、26.3（Paper API `1.21.4` 及以上）
-- Java：21 及以上
-- 必需插件：无
-- 可选：使用[占位符](#placeholderapi)时需要 PlaceholderAPI 2.12.3 及以上。PlaceholderAPI 2.11.x 无法在 Paper 26.x 上加载。
-- 通过 Geyser 加入的基岩版玩家同样能看到显示。
+- **服务端：** Paper 26.2 或 26.3。请按 [Paper 入门指南](https://docs.papermc.io/paper/getting-started/)使用 Java 25 或更高版本启动服务器。
+- **插件构建目标：** Java 21 和 Paper API `1.21.4`。运行服务器时，以 Paper 自身的 Java 要求为准。
+- **必需插件：** 无。需要使用[占位符](#placeholderapi)时，请安装 [PlaceholderAPI 2.12.3 或更高版本](https://github.com/PlaceholderAPI/PlaceholderAPI/releases)。
+- 通过 Geyser 加入的基岩版玩家也能看到生命值显示。
 
 ## 安装
 
-1. 从 Releases 下载 `hithealth-1.0.0.jar`。
-2. 将 JAR 放入服务器的 `plugins/` 文件夹。
-3. 重启服务器。首次启动时会生成 `plugins/HitHealth/config.yml`。
+1. 从 [HitHealth 1.0.0 发布页](https://github.com/spa77k/HitHealth/releases/tag/v1.0.0)下载 `hithealth-1.0.0.jar`。
+2. 将 JAR 放入 Paper 服务器的 `plugins/` 文件夹，然后重启服务器。
+3. 进入服务器并攻击一个生物。动作栏出现目标名称和生命值，即表示插件可用。
 
-默认所有玩家都能看到生命值显示，无需修改配置即可使用。
+初次使用无需修改配置。首次启动时会生成 `plugins/HitHealth/config.yml`。输入 `/hithealth off` 可关闭自己的显示，输入 `/hithealth on` 可重新开启。
 
 ## 显示内容
 
