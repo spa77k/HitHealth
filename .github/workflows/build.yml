@@ -15,6 +15,39 @@ concurrency:
 
 jobs:
   verify:
-    uses: spa77k/paper-plugin-kit/.github/workflows/paper-plugin.yml@v1
-    with:
-      jar: target/hithealth-*.jar
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      MAVEN_OPTS: -Xmx512m -XX:ActiveProcessorCount=2
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@b843ebf9b913146b38da2eaa7aeddf76074ae1ad # v6.1.0
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+      - name: Test and package
+        run: mvn --batch-mode --no-transfer-progress clean verify
+      - name: Verify distributable
+        shell: bash
+        run: |
+          shopt -s nullglob
+          jars=(target/hithealth-*.jar)
+          if [ "${#jars[@]}" -ne 1 ]; then
+            echo "Expected exactly one JAR for target/hithealth-*.jar, found ${#jars[@]}." >&2
+            exit 1
+          fi
+          entries=$(jar tf "${jars[0]}")
+          grep -Fxq 'plugin.yml' <<<"$entries"
+          if grep -Eq '^(org/bukkit|io/papermc|org/junit)/' <<<"$entries"; then
+            echo 'Server or test dependencies must not be bundled.' >&2
+            exit 1
+          fi
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ${{ github.event.repository.name }}-${{ github.sha }}
+          path: target/hithealth-*.jar
+          if-no-files-found: error
+          retention-days: 14

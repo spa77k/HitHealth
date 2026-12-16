@@ -1,4 +1,38 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "extends": ["github>spa77k/paper-plugin-kit"]
+  "extends": [
+    "config:recommended",
+    "helpers:pinGitHubActionDigests"
+  ],
+  "packageRules": [
+    {
+      "description": "Group the transitive overrides of Paper API (log4j-api, commons-lang3, plexus-utils) into one update",
+      "matchManagers": [
+        "maven"
+      ],
+      "matchPackageNames": [
+        "org.apache.logging.log4j:log4j-api",
+        "org.apache.commons:commons-lang3",
+        "org.codehaus.plexus:plexus-utils"
+      ],
+      "groupName": "Paper API transitive overrides"
+    },
+    {
+      "description": "Paper API is raised by hand when you choose which server versions to support",
+      "matchManagers": [
+        "maven"
+      ],
+      "matchPackageNames": [
+        "io.papermc.paper:paper-api"
+      ],
+      "enabled": false
+    },
+    {
+      "description": "Stay on log4j 2.x",
+      "matchPackageNames": [
+        "org.apache.logging.log4j:log4j-api"
+      ],
+      "allowedVersions": "<3"
+    }
+  ]
 }

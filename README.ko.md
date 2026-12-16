@@ -183,7 +183,7 @@ mvn -B package
 mvn -B test
 ```
 
-`scripts/test-hithealth-paper.py`는 실제 Paper 서버에서 동작을 확인하는 선택 테스트입니다. Python 3.10 이상과, 이 저장소 옆에 클론한 [paper-plugin-kit](https://github.com/spa77k/paper-plugin-kit)가 필요합니다.
+`scripts/test-hithealth-paper.py`는 실제 Paper 서버에서 동작을 확인하는 선택 테스트입니다. Python 3.10 이상이 필요합니다.
 
 1. `mvn -B package`로 플러그인을 빌드합니다.
 2. 스크립트를 실행합니다.
@@ -192,7 +192,7 @@ mvn -B test
    python3 scripts/test-hithealth-paper.py
    ```
 
-- `paper-plugin-kit/server-data/`(환경 변수 `PAPER_SERVER_DATA`를 설정하면 그 폴더)의 `paper-26.2-129.jar`를 사용합니다. JAR가 없으면 PaperMC에서 내려받고 SHA-256을 확인합니다. 내려받지 않게 하려면 `PAPER_NO_DOWNLOAD=1`을 설정합니다.
+- 이 저장소의 `server-data/`(환경 변수 `PAPER_SERVER_DATA`를 설정하면 그 폴더)의 `paper-26.2-129.jar`를 사용합니다. JAR가 없으면 PaperMC에서 내려받고 SHA-256을 확인합니다. 내려받지 않게 하려면 `PAPER_NO_DOWNLOAD=1`을 설정합니다.
 - Java는 `JAVA_BIN`, `JAVA_HOME`, Homebrew의 OpenJDK, `PATH`의 `java` 순서로 찾습니다.
 - 서버는 `target/hithealth-paper-smoke`에서 실행되며 스크립트가 `eula=true`를 기록합니다. [Minecraft EULA](https://www.minecraft.net/eula)에 동의하는 경우에만 실행하세요.
 

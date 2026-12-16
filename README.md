@@ -183,7 +183,7 @@ This runs the unit tests and writes `target/hithealth-1.0.0.jar`. To run only th
 mvn -B test
 ```
 
-`scripts/test-hithealth-paper.py` runs an optional check on a real Paper server. It needs Python 3.10 or later and [paper-plugin-kit](https://github.com/spa77k/paper-plugin-kit) cloned next to this repository.
+`scripts/test-hithealth-paper.py` runs an optional check on a real Paper server. It needs Python 3.10 or later.
 
 1. Build the plugin with `mvn -B package`.
 2. Run the script:
@@ -192,7 +192,7 @@ mvn -B test
    python3 scripts/test-hithealth-paper.py
    ```
 
-- The script uses `paper-26.2-129.jar` from `paper-plugin-kit/server-data/`, or from the folder in the `PAPER_SERVER_DATA` environment variable. If the JAR is missing, it is downloaded from PaperMC and its SHA-256 is checked. Set `PAPER_NO_DOWNLOAD=1` to turn the download off.
+- The script uses `paper-26.2-129.jar` from `server-data/` in this repository, or from the folder in the `PAPER_SERVER_DATA` environment variable. If the JAR is missing, it is downloaded from PaperMC and its SHA-256 is checked. Set `PAPER_NO_DOWNLOAD=1` to turn the download off.
 - Java is taken from `JAVA_BIN`, then `JAVA_HOME`, then Homebrew's OpenJDK, then `java` on `PATH`.
 - The server runs in `target/hithealth-paper-smoke` and the script writes `eula=true`. Run it only if you accept the [Minecraft EULA](https://www.minecraft.net/eula).
 

@@ -1,16 +1,13 @@
 #!/usr/bin/env python3
 """隔離Paperで、攻撃後のHP表示・色・オンオフの保存を検証する。
 
-Paper本体と依存JARは paper-plugin-kit の server-data/ に置いておく
+Paper本体と依存JARはリポジトリ直下の server-data/ に置いておく
 （PAPER_SERVER_DATA で別のフォルダも指定できる）。
 先に `mvn -B package` を実行しておく（target/test-classes を使う）。
 """
 from pathlib import Path
-import os
-import sys
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, os.environ.get("PAPER_PLUGIN_KIT", str(ROOT.parent / "paper-plugin-kit")))
 from paper_smoke import PaperTest, check
 
 WORDS = ("ok: ", "HitHealth", "HITHEALTH_PROBE", "Exception", "Error")

@@ -183,7 +183,7 @@ mvn -B package
 mvn -B test
 ```
 
-`scripts/test-hithealth-paper.py`は、実際のPaperサーバーで動きを確かめる任意のテストです。Python 3.10以降と、このリポジトリの隣にcloneした[paper-plugin-kit](https://github.com/spa77k/paper-plugin-kit)が要ります。
+`scripts/test-hithealth-paper.py`は、実際のPaperサーバーで動きを確かめる任意のテストです。Python 3.10以降が要ります。
 
 1. `mvn -B package`でプラグインをビルドします。
 2. スクリプトを実行します。
@@ -192,7 +192,7 @@ mvn -B test
    python3 scripts/test-hithealth-paper.py
    ```
 
-- Paperは`paper-plugin-kit/server-data/`（環境変数`PAPER_SERVER_DATA`を設定するとそのフォルダー）の`paper-26.2-129.jar`を使います。JARがなければPaperMCからダウンロードし、SHA-256を照合します。ダウンロードさせないときは`PAPER_NO_DOWNLOAD=1`を設定します。
+- Paperはこのリポジトリの`server-data/`（環境変数`PAPER_SERVER_DATA`を設定するとそのフォルダー）の`paper-26.2-129.jar`を使います。JARがなければPaperMCからダウンロードし、SHA-256を照合します。ダウンロードさせないときは`PAPER_NO_DOWNLOAD=1`を設定します。
 - Javaは`JAVA_BIN`、`JAVA_HOME`、HomebrewのOpenJDK、`PATH`上の`java`の順に探します。
 - サーバーは`target/hithealth-paper-smoke`で動き、スクリプトが`eula=true`を書き込みます。[Minecraft EULA](https://www.minecraft.net/eula)に同意する場合だけ実行してください。
 

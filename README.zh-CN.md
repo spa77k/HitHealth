@@ -183,7 +183,7 @@ mvn -B package
 mvn -B test
 ```
 
-`scripts/test-hithealth-paper.py` 是在真实 Paper 服务器上检查行为的可选测试。需要 Python 3.10 及以上版本，以及克隆到本仓库旁边的 [paper-plugin-kit](https://github.com/spa77k/paper-plugin-kit)。
+`scripts/test-hithealth-paper.py` 是在真实 Paper 服务器上检查行为的可选测试。需要 Python 3.10 及以上版本。
 
 1. 用 `mvn -B package` 构建插件。
 2. 运行脚本：
@@ -192,7 +192,7 @@ mvn -B test
    python3 scripts/test-hithealth-paper.py
    ```
 
-- 脚本使用 `paper-plugin-kit/server-data/`（设置环境变量 `PAPER_SERVER_DATA` 时为该文件夹）中的 `paper-26.2-129.jar`。JAR 不存在时会从 PaperMC 下载并校验 SHA-256。设置 `PAPER_NO_DOWNLOAD=1` 可关闭下载。
+- 脚本使用本仓库的 `server-data/`（设置环境变量 `PAPER_SERVER_DATA` 时为该文件夹）中的 `paper-26.2-129.jar`。JAR 不存在时会从 PaperMC 下载并校验 SHA-256。设置 `PAPER_NO_DOWNLOAD=1` 可关闭下载。
 - Java 依次从 `JAVA_BIN`、`JAVA_HOME`、Homebrew 的 OpenJDK、`PATH` 中的 `java` 查找。
 - 服务器在 `target/hithealth-paper-smoke` 中运行，脚本会写入 `eula=true`。仅在你同意 [Minecraft EULA](https://www.minecraft.net/eula) 时运行。
 
