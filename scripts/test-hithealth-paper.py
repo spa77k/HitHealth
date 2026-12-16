@@ -34,7 +34,6 @@ def main():
     )
     check("HITHEALTH_PROBE_PASS" in output, "攻撃後のHP表示・色・保存を確認できませんでした")
 
-    test.save_runtime()
     print("PASS: 攻撃後のHP表示・色・オンオフの保存を確認しました。")
 
 

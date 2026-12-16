@@ -8,6 +8,10 @@ PAPER_SERVER_DATA, or from server-data/ at the repository root. A missing
 ``paper-<version>-<build>.jar`` is downloaded from PaperMC and checked against
 its published SHA-256 (set PAPER_NO_DOWNLOAD=1 to disable).
 
+prepare() runs Paper's one-time setup (downloading the Minecraft server and
+libraries) on its own, before the test server starts, and keeps the result in
+server-data. Test timeouts therefore cover only the test run.
+
 Starting a server writes ``eula=true``: by using this module you accept the
 Minecraft EULA (https://aka.ms/MinecraftEULA).
 """
@@ -25,7 +29,7 @@ import zipfile
 
 __version__ = "1.0.0"
 
-# Folders Paper creates on first start. Copied back to server-data to speed up later runs.
+# Folders Paper's setup creates. Kept in server-data so later runs skip the download.
 RUNTIME_DIRS = ("libraries", "cache", "versions")
 PAPER_JAR_NAME = re.compile(r"paper-(?P<version>[0-9][0-9A-Za-z.\-]*?)-(?P<build>\d+)\.jar")
 FILL_API = "https://fill.papermc.io/v3/projects/paper/versions/{version}/builds/{build}"
@@ -126,9 +130,33 @@ class PaperTest:
             fail(f"Paper server JAR not found: {paper} "
                  "(set PAPER_SERVER_DATA to the folder that holds it)")
         shutil.copy2(paper, self.work / "paper.jar")
+        self._set_up_paper()
         (self.work / "eula.txt").write_text("eula=true\n", encoding="utf-8")
         self._write_properties()
         return self
+
+    def _set_up_paper(self, timeout=900):
+        """Run Paper's setup without starting the server, then keep its output in server-data."""
+        try:
+            result = subprocess.run(
+                [self.java, "-Dpaperclip.patchonly=true", "-jar", "paper.jar"],
+                cwd=self.work, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                text=True, timeout=timeout, env=self.env,
+            )
+        except subprocess.TimeoutExpired:
+            fail(f"Paper setup did not finish within {timeout} seconds")
+        if result.returncode != 0:
+            print(result.stdout, flush=True)
+            fail(f"Paper setup failed (exit code {result.returncode})")
+        for name in RUNTIME_DIRS:
+            generated = self.work / name
+            if not generated.exists():
+                continue
+            for path in generated.rglob("*"):
+                target = self.source / name / path.relative_to(generated)
+                if path.is_file() and not target.exists():
+                    target.parent.mkdir(parents=True, exist_ok=True)
+                    shutil.copy2(path, target)
 
     def _write_properties(self):
         values = {
@@ -208,10 +236,12 @@ class PaperTest:
         try:
             if not done.wait(timeout):
                 fail(f"Paper did not report a result within {timeout} seconds")
-        finally:
             try:
                 process.wait(stop_timeout)
             except subprocess.TimeoutExpired:
+                pass
+        finally:
+            if process.poll() is None:
                 process.kill()
                 process.wait()
             reader.join(5)
@@ -282,11 +312,3 @@ class PaperTest:
         output = self._log(log_path)
         print_matching(output, words)
         return output
-
-    def save_runtime(self):
-        """Copy libraries/, cache/ and versions/ back to server-data when it has none yet."""
-        for name in RUNTIME_DIRS:
-            generated = self.work / name
-            target = self.source / name
-            if generated.exists() and not target.exists():
-                shutil.copytree(generated, target)
